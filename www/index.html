@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JoshFit v5 — Original HUD & 3D Form</title>
+  <title>JoshFit v5.2 — Offline HUD</title>
   <style>
     :root {
       --bg: #050911;
@@ -14,100 +14,55 @@
       --cyan: #22d3ee;
       --emerald: #34d399;
       --amber: #fbbf24;
-      --line: rgba(34, 211, 238, 0.26);
+      --line: rgba(34, 211, 238, 0.28);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: radial-gradient(circle at top, #0d1b2f 0%, var(--bg) 65%); color: var(--text); padding: 14px; }
+    body { margin: 0; background: #050911; color: var(--text); padding: 14px; }
     .wrap { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-    .hud {
-      position: relative;
-      background: linear-gradient(180deg, rgba(12, 24, 42, 0.94), rgba(7, 13, 24, 0.96));
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 15px;
-      box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.08), 0 10px 28px rgba(0, 0, 0, 0.45);
-    }
-    .hud::before {
-      content: "";
-      position: absolute;
-      top: 8px; left: 8px;
-      width: 12px; height: 12px;
-      border-top: 2px solid var(--cyan);
-      border-left: 2px solid var(--cyan);
-      pointer-events: none;
-    }
-    .hud::after {
-      content: "";
-      position: absolute;
-      bottom: 8px; right: 8px;
-      width: 12px; height: 12px;
-      border-bottom: 2px solid var(--emerald);
-      border-right: 2px solid var(--emerald);
-      pointer-events: none;
-    }
+    .hud { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 15px; }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    h1 { margin: 0; font-size: 20px; letter-spacing: 1.2px; color: var(--cyan); text-transform: uppercase; }
-    .sub { margin: 3px 0 0; font-size: 11px; color: var(--muted); letter-spacing: 0.4px; }
-    .rank {
-      background: rgba(34, 211, 238, 0.12);
-      color: var(--emerald);
-      border: 1px solid rgba(52, 211, 153, 0.55);
-      border-radius: 6px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-    }
-    .toast {
-      display: none;
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--emerald);
-      background: rgba(16, 185, 129, 0.14);
-      color: #a7f3d0;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    h1 { margin: 0; font-size: 20px; letter-spacing: 1px; color: var(--cyan); text-transform: uppercase; }
+    .sub { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
+    .rank { background: rgba(34, 211, 238, 0.14); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.6); border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 800; }
+    .toast { display: none; margin-top: 10px; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--emerald); background: rgba(16, 185, 129, 0.18); color: #d1fae5; font-size: 12px; font-weight: 700; }
     .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     button { border: 0; border-radius: 9px; cursor: pointer; font-weight: 700; }
     .btn-sm { background: #102036; color: var(--text); border: 1px solid var(--line); padding: 7px 10px; font-size: 11px; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; }
     .tab { background: var(--panel2); color: var(--muted); border: 1px solid var(--line); padding: 8px 11px; font-size: 11px; white-space: nowrap; }
-    .tab.active { background: rgba(34, 211, 238, 0.16); color: var(--cyan); border-color: var(--cyan); }
+    .tab.active { background: rgba(34, 211, 238, 0.18); color: var(--cyan); border-color: var(--cyan); }
     .stage-wrap { margin-top: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
     .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .stage-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--cyan); font-weight: 800; }
-    canvas#form3d { width: 100%; height: 220px; display: block; border-radius: 8px; background: #040811; }
-    .cue { margin-top: 7px; font-size: 12px; color: #cbd5e1; background: rgba(15, 29, 50, 0.8); border-left: 3px solid var(--emerald); padding: 7px 10px; border-radius: 4px; }
+    .stage-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--cyan); font-weight: 800; }
+    canvas#form3d { width: 100%; height: 210px; display: block; border-radius: 8px; background: #040811; }
+    .cue { margin-top: 7px; font-size: 12px; color: #cbd5e1; background: #0d1b2f; border-left: 3px solid var(--emerald); padding: 7px 10px; border-radius: 4px; }
     .count-box { text-align: center; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 16px 10px; margin-top: 10px; }
-    .count { font-size: 52px; font-weight: 900; color: var(--emerald); line-height: 1; font-variant-numeric: tabular-nums; }
+    .count { font-size: 50px; font-weight: 900; color: var(--emerald); line-height: 1; font-variant-numeric: tabular-nums; }
     .label { color: var(--muted); font-size: 12px; margin-top: 5px; }
     .timer-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; flex-wrap: wrap; }
     .timer-val { font-size: 22px; font-weight: 800; color: var(--amber); font-variant-numeric: tabular-nums; }
     .timer-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn-main { width: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); color: #04131c; padding: 15px; font-size: 16px; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.6px; }
+    .btn-main { width: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); color: #04131c; padding: 15px; font-size: 16px; margin-top: 10px; text-transform: uppercase; }
     .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
     .btn-sec { background: #102036; color: var(--text); border: 1px solid var(--line); padding: 10px; font-size: 12px; }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 11px; }
     .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 6px; text-align: center; }
-    .stat strong { display: block; font-size: 16px; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .stat strong { display: block; font-size: 16px; color: var(--cyan); }
     .stat span { font-size: 10px; color: var(--muted); text-transform: uppercase; }
-    h2 { margin: 0 0 9px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--cyan); }
-    .circuit-step { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.45; }
+    h2 { margin: 0 0 9px; font-size: 14px; text-transform: uppercase; color: var(--cyan); }
+    .circuit-step { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 13px; }
     .ex-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .ex-item { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px; }
     .ex-item strong { display: block; font-size: 12px; color: var(--emerald); }
     .ex-item span { font-size: 11px; color: var(--muted); }
-    .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 118px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 8px 6px; }
+    .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 116px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 8px 6px; }
     .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 3px; }
     .bar { width: 100%; background: linear-gradient(180deg, var(--cyan), var(--emerald)); border-radius: 4px 4px 1px 1px; min-height: 4px; }
     .bar-lbl, .bar-val { font-size: 9px; color: var(--muted); }
-    .bar-val { color: #dbeafe; }
     .m-bars { display: flex; flex-direction: column; gap: 8px; }
     .m-row small { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; margin-bottom: 3px; }
     .track { height: 8px; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-    .fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); width: 0%; transition: width .25s; }
+    .fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--emerald)); width: 0%; }
     .badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .badge { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 9px; font-size: 11px; opacity: .5; }
     .badge.unlocked { opacity: 1; border-color: var(--emerald); }
@@ -120,18 +75,18 @@
     <div class="hud">
       <div class="top">
         <div>
-          <h1>JoshFit // HUD v5</h1>
-          <p class="sub">100% Offline • Zero Camera • Original 3D Form Guide</p>
+          <h1>JoshFit // HUD v5.2</h1>
+          <p class="sub">100% Offline • Zero Camera • Safe Event Bindings</p>
         </div>
         <div class="rank" id="rankBadge">NOVICE • LV.1</div>
       </div>
       <div class="toast" id="toast"></div>
 
       <div class="pill-row">
-        <button class="btn-sm" onclick="loadDemo()">Demo Data</button>
-        <button class="btn-sm" onclick="startRest(45)">45s Rest</button>
-        <button class="btn-sm" onclick="startRest(60)">60s Rest</button>
-        <button class="btn-sm" onclick="toggleBackup()">Backup</button>
+        <button class="btn-sm" id="demoBtn">Demo Data</button>
+        <button class="btn-sm" id="rest45Btn">45s Rest</button>
+        <button class="btn-sm" id="rest60Btn">60s Rest</button>
+        <button class="btn-sm" id="backupBtn">Backup</button>
       </div>
 
       <div class="tabs" id="tabs"></div>
@@ -140,13 +95,13 @@
         <div class="stage-head">
           <div class="stage-title" id="stageTitle">3D Form Wireframe</div>
           <div class="timer-btns">
-            <button class="btn-sm" onclick="toggleAnim()" id="animBtn">Pause 3D</button>
-            <button class="btn-sm" onclick="toggleSpeed()" id="speedBtn">1.0x</button>
-            <button class="btn-sm" onclick="rotateCam(-0.45)">Rotate L</button>
-            <button class="btn-sm" onclick="rotateCam(0.45)">Rotate R</button>
+            <button class="btn-sm" id="animBtn">Pause 3D</button>
+            <button class="btn-sm" id="speedBtn">1.0x</button>
+            <button class="btn-sm" id="rotLBtn">Rotate L</button>
+            <button class="btn-sm" id="rotRBtn">Rotate R</button>
           </div>
         </div>
-        <canvas id="form3d" width="560" height="220"></canvas>
+        <canvas id="form3d" width="560" height="210"></canvas>
         <div class="cue" id="formCue">Form cue loading...</div>
       </div>
 
@@ -157,21 +112,21 @@
 
       <div class="timer-box">
         <div>
-          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;" id="timerMode">Hold / Rest Timer</div>
+          <div style="font-size:10px;color:var(--muted);" id="timerMode">Hold / Rest Timer</div>
           <div class="timer-val" id="timerDisplay">00:00</div>
         </div>
         <div class="timer-btns">
-          <button class="btn-sm" onclick="toggleTimer()" id="timerBtn">Start</button>
-          <button class="btn-sm" onclick="saveTimerToExercise()">Save</button>
-          <button class="btn-sm" onclick="resetTimer()">0</button>
+          <button class="btn-sm" id="timerBtn">Start</button>
+          <button class="btn-sm" id="saveTimerBtn">Save</button>
+          <button class="btn-sm" id="resetTimerBtn">0</button>
         </div>
       </div>
 
-      <button class="btn-main" id="mainBtn" onclick="addBulk(1)">+1 Pushup</button>
+      <button class="btn-main" id="mainBtn">+1 Pushup</button>
       <div class="btn-row">
-        <button class="btn-sec" id="bulkBtn" onclick="addBulk(5)">+5 Set</button>
-        <button class="btn-sec" onclick="undoLast()">Undo</button>
-        <button class="btn-sec" onclick="resetTodayEx()">Reset Ajj</button>
+        <button class="btn-sec" id="bulkBtn">+5 Set</button>
+        <button class="btn-sec" id="undoBtn">Undo</button>
+        <button class="btn-sec" id="resetExBtn">Reset Ajj</button>
       </div>
 
       <div class="stats">
@@ -186,8 +141,8 @@
       <h2>15–20 Min Power Circuit</h2>
       <div class="circuit-step" id="circuitBox"></div>
       <div class="btn-row" style="grid-template-columns:1fr 1fr;margin-top:8px;">
-        <button class="btn-sec" onclick="prevCircuit()">Pichla Step</button>
-        <button class="btn-sec" onclick="nextCircuit()">Agla Step</button>
+        <button class="btn-sec" id="prevCircuitBtn">Pichla Step</button>
+        <button class="btn-sec" id="nextCircuitBtn">Agla Step</button>
       </div>
     </div>
 
@@ -214,136 +169,163 @@
     <div class="hud" id="backupCard" style="display:none;">
       <h2>Offline Backup / Restore</h2>
       <div class="btn-row" style="grid-template-columns:1fr 1fr;">
-        <button class="btn-sec" onclick="exportJSON()">Copy JSON</button>
-        <button class="btn-sec" onclick="importJSON()">Restore JSON</button>
+        <button class="btn-sec" id="exportBtn">Copy JSON</button>
+        <button class="btn-sec" id="importBtn">Restore JSON</button>
       </div>
       <textarea id="jsonBox"></textarea>
     </div>
   </div>
 
   <script>
-    const EXERCISES = [
-      { id: "pushups", name: "Pushups", unit: "reps", step: 5, kcal: 0.45, pose: "push", cue: "Kamar sidhi rakho, elbows ~45° andar, chest zameen de kareeb.", m: { Chest: 45, Shoulders: 30, Arms: 25 } },
-      { id: "clap_pushups", name: "Clap Pushups", unit: "reps", step: 3, kcal: 0.75, pose: "push", cue: "Explosive push naal upar aao, soft landing naal wrists bachao.", m: { Chest: 50, Shoulders: 30, Arms: 20 } },
-      { id: "pike_pushups", name: "Pike Pushups", unit: "reps", step: 4, kcal: 0.6, pose: "pike", cue: "Hips upar 'V' shape vich, sir hathaan de vichkar neeche jaave.", m: { Shoulders: 65, Arms: 25, Core: 10 } },
-      { id: "diamond_pushups", name: "Diamond Pushups", unit: "reps", step: 4, kcal: 0.55, pose: "push", cue: "Hath nazdeek, triceps te focus, gardan neutral rakho.", m: { Arms: 55, Chest: 35, Core: 10 } },
-      { id: "dands", name: "Dands", unit: "reps", step: 5, kcal: 0.65, pose: "dand", cue: "Sweep karke chest upar lao te smooth control naal wapas jao.", m: { Chest: 35, Shoulders: 35, Core: 30 } },
-      { id: "pullups", name: "Pullups / Rows", unit: "reps", step: 3, kcal: 0.9, pose: "pull", cue: "Shoulder blades piche kheecho, bina jhatke de chin upar lao.", m: { Back: 50, Arms: 35, Shoulders: 15 } },
-      { id: "baithka", name: "Baithka", unit: "reps", step: 10, kcal: 0.4, pose: "squat", cue: "Hips piche, heels zameen te, knees toes di line vich.", m: { Legs: 65, Core: 20, Glutes: 15 } },
-      { id: "jump_squats", name: "Jump Squats", unit: "reps", step: 8, kcal: 0.7, pose: "squat", cue: "Deep squat ton vertical jump, toes te soft landing.", m: { Legs: 60, Glutes: 25, Core: 15 } },
-      { id: "lunges", name: "Lunges", unit: "reps", step: 10, kcal: 0.45, pose: "squat", cue: "Agla knee ankle de upar, torso sidha rakho.", m: { Legs: 55, Glutes: 30, Core: 15 } },
-      { id: "wall_sit", name: "Wall Sit", unit: "sec", step: 20, kcal: 0.1, pose: "hold_squat", cue: "Kamar deewar naal, thighs ~90°, steady breathing.", m: { Legs: 80, Core: 20 } },
-      { id: "plank", name: "Plank", unit: "sec", step: 20, kcal: 0.08, pose: "plank", cue: "Head ton heels tak ik line, hips na diggan na na chukkan.", m: { Core: 70, Shoulders: 30 } },
-      { id: "rope", name: "Rassi Tapna", unit: "reps", step: 30, kcal: 0.14, pose: "jump", cue: "Chhote bounce, wrists naal turn, shoulders relaxed.", m: { Legs: 45, Core: 25, Shoulders: 30 } },
-      { id: "climbers", name: "Mountain Climbers", unit: "reps", step: 20, kcal: 0.2, pose: "plank", cue: "Plank base tight rakho, knees alternate tezi naal agey.", m: { Core: 55, Legs: 30, Shoulders: 15 } },
-      { id: "burpees", name: "Burpees", unit: "reps", step: 5, kcal: 1.0, pose: "dand", cue: "Controlled squat-plank-jump cycle, core hamesha braced.", m: { Legs: 35, Chest: 25, Core: 25, Shoulders: 15 } }
-    ];
+    (function () {
+      const EXERCISES = [
+        { id: "pushups", name: "Pushups", unit: "reps", step: 5, kcal: 0.45, pose: "push", cue: "Kamar sidhi rakho, elbows ~45° andar, chest zameen de kareeb.", m: { Chest: 45, Shoulders: 30, Arms: 25 } },
+        { id: "clap_pushups", name: "Clap Pushups", unit: "reps", step: 3, kcal: 0.75, pose: "push", cue: "Explosive push naal upar aao, soft landing naal wrists bachao.", m: { Chest: 50, Shoulders: 30, Arms: 20 } },
+        { id: "pike_pushups", name: "Pike Pushups", unit: "reps", step: 4, kcal: 0.6, pose: "pike", cue: "Hips upar 'V' shape vich, sir hathaan de vichkar neeche jaave.", m: { Shoulders: 65, Arms: 25, Core: 10 } },
+        { id: "diamond_pushups", name: "Diamond Pushups", unit: "reps", step: 4, kcal: 0.55, pose: "push", cue: "Hath nazdeek, triceps te focus, gardan neutral rakho.", m: { Arms: 55, Chest: 35, Core: 10 } },
+        { id: "dands", name: "Dands", unit: "reps", step: 5, kcal: 0.65, pose: "dand", cue: "Sweep karke chest upar lao te smooth control naal wapas jao.", m: { Chest: 35, Shoulders: 35, Core: 30 } },
+        { id: "pullups", name: "Pullups / Rows", unit: "reps", step: 3, kcal: 0.9, pose: "pull", cue: "Shoulder blades piche kheecho, bina jhatke de chin upar lao.", m: { Back: 50, Arms: 35, Shoulders: 15 } },
+        { id: "baithka", name: "Baithka", unit: "reps", step: 10, kcal: 0.4, pose: "squat", cue: "Hips piche, heels zameen te, knees toes di line vich.", m: { Legs: 65, Core: 20, Glutes: 15 } },
+        { id: "jump_squats", name: "Jump Squats", unit: "reps", step: 8, kcal: 0.7, pose: "squat", cue: "Deep squat ton vertical jump, toes te soft landing.", m: { Legs: 60, Glutes: 25, Core: 15 } },
+        { id: "lunges", name: "Lunges", unit: "reps", step: 10, kcal: 0.45, pose: "squat", cue: "Agla knee ankle de upar, torso sidha rakho.", m: { Legs: 55, Glutes: 30, Core: 15 } },
+        { id: "wall_sit", name: "Wall Sit", unit: "sec", step: 20, kcal: 0.1, pose: "hold_squat", cue: "Kamar deewar naal, thighs ~90°, steady breathing.", m: { Legs: 80, Core: 20 } },
+        { id: "plank", name: "Plank", unit: "sec", step: 20, kcal: 0.08, pose: "plank", cue: "Head ton heels tak ik line, hips na diggan na na chukkan.", m: { Core: 70, Shoulders: 30 } },
+        { id: "rope", name: "Rassi Tapna", unit: "reps", step: 30, kcal: 0.14, pose: "jump", cue: "Chhote bounce, wrists naal turn, shoulders relaxed.", m: { Legs: 45, Core: 25, Shoulders: 30 } },
+        { id: "climbers", name: "Mountain Climbers", unit: "reps", step: 20, kcal: 0.2, pose: "plank", cue: "Plank base tight rakho, knees alternate tezi naal agey.", m: { Core: 55, Legs: 30, Shoulders: 15 } },
+        { id: "burpees", name: "Burpees", unit: "reps", step: 5, kcal: 1.0, pose: "dand", cue: "Controlled squat-plank-jump cycle, core hamesha braced.", m: { Legs: 35, Chest: 25, Core: 25, Shoulders: 15 } }
+      ];
 
-    const CIRCUIT = [
-      "Warm-up (3–4 min): Neck/shoulder circles, hip openers, light spot march.",
-      "Round Step 1: Pushups / Clap Pushups (8–15 reps) — clean lock-out.",
-      "Round Step 2: Baithka / Jump Squats (10–20 reps) — heels grounded.",
-      "Round Step 3: Plank / Wall Sit (30–60s) — core braced.",
-      "Round Step 4: Rassi Tapna / Burpees (40–60s ya 8–12 reps) — 45–60s rest."
-    ];
+      const CIRCUIT = [
+        "Warm-up (3–4 min): Neck/shoulder circles, hip openers, light spot march.",
+        "Round Step 1: Pushups / Clap Pushups (8–15 reps) — clean lock-out.",
+        "Round Step 2: Baithka / Jump Squats (10–20 reps) — heels grounded.",
+        "Round Step 3: Plank / Wall Sit (30–60s) — core braced.",
+        "Round Step 4: Rassi Tapna / Burpees (40–60s ya 8–12 reps) — 45–60s rest."
+      ];
 
-    const KEY = "joshfit_offline_v5";
-    let currentEx = "pushups", circuitIdx = 0;
-    let timerSec = 0, countdownMode = false, timerId = null;
-    let animRunning = true, animSpeed = 1.0, camYaw = 0.45, phase = 0, lastRank = "NOVICE";
+      const KEY = "joshfit_offline_v5_2";
+      const memStore = {};
+      let currentEx = "pushups", circuitIdx = 0;
+      let timerSec = 0, countdownMode = false, timerId = null;
+      let animRunning = true, animSpeed = 1.0, camYaw = 0.45, phase = 0, lastRank = "NOVICE", toastTimer = null;
 
-    const todayKey = () => new Date().toISOString().slice(0, 10);
-    function loadData() { try { return JSON.parse(localStorage.getItem(KEY)) || { days: {} }; } catch { return { days: {} }; } }
-    function saveData(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
-    function ensureDay(d, k) {
-      if (!d.days[k]) d.days[k] = {};
-      EXERCISES.forEach(e => { if (typeof d.days[k][e.id] !== "number") d.days[k][e.id] = 0; });
-    }
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg; el.style.display = "block";
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { el.style.display = "none"; }, 2800);
-    }
-    function fmtTime(sec) {
-      const s = Math.max(0, sec);
-      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-    }
-    function beep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator(); osc.frequency.value = 840;
-        osc.connect(ctx.destination); osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 180);
-      } catch {}
-    }
-
-    function toggleAnim() {
-      animRunning = !animRunning;
-      document.getElementById("animBtn").textContent = animRunning ? "Pause 3D" : "Play 3D";
-    }
-    function toggleSpeed() {
-      animSpeed = animSpeed === 1.0 ? 0.5 : 1.0;
-      document.getElementById("speedBtn").textContent = animSpeed === 1.0 ? "1.0x" : "0.5x";
-    }
-    function rotateCam(delta) { camYaw += delta; }
-
-    function project3D(p, cx, cy, scale) {
-      const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
-      const rx = p[0] * cosY - p[2] * sinY;
-      const rz = p[0] * sinY + p[2] * cosY;
-      const depth = 3.6 + rz;
-      const f = scale / Math.max(1.2, depth);
-      return [cx + rx * f, cy - p[1] * f, rz];
-    }
-
-    function getSkeleton(pose, t) {
-      const s = Math.sin(t * Math.PI * 2);
-      const k = (s + 1) * 0.5;
-      if (pose === "push" || pose === "pike" || pose === "dand") {
-        const drop = pose === "dand" ? 0.25 * Math.sin(t * Math.PI) : 0.28 * k;
-        const hipY = pose === "pike" ? 0.85 : (pose === "dand" ? 0.52 - 0.2 * k : 0.45 - 0.1 * k);
-        const sh = [0, 0.48 - drop, 0.55];
-        const hp = [0, hipY, -0.45];
-        const hd = [0, 0.66 - drop * 0.9, 0.78];
-        const elL = [-0.35, 0.18 - drop * 0.5, 0.45], elR = [0.35, 0.18 - drop * 0.5, 0.45];
-        const wrL = [-0.32, 0.0, 0.62], wrR = [0.32, 0.0, 0.62];
-        const knL = [-0.18, 0.06, -0.88], knR = [0.18, 0.06, -0.88];
-        const ftL = [-0.18, 0.0, -1.25], ftR = [0.18, 0.0, -1.25];
-        return { joints: { hd, sh, hp, elL, elR, wrL, wrR, knL, knR, ftL, ftR }, focus: [sh, elL, elR] };
+      function localDateKey(dt) {
+        const d = dt || new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
-      if (pose === "plank") {
-        const bob = 0.04 * s;
-        const sh = [0, 0.46 + bob, 0.55], hp = [0, 0.44 + bob, -0.45], hd = [0, 0.62 + bob, 0.74];
-        const elL = [-0.24, 0.0, 0.52], elR = [0.24, 0.0, 0.52];
-        const wrL = [-0.24, 0.0, 0.74], wrR = [0.24, 0.0, 0.74];
-        const knL = [-0.16, 0.05, -0.9], knR = [0.16, 0.05, -0.9];
-        const ftL = [-0.16, 0.0, -1.25], ftR = [0.16, 0.0, -1.25];
-        return { joints: { hd, sh, hp, elL, elR, wrL, wrR, knL, knR, ftL, ftR }, focus: [hp, sh] };
+      function readStore() {
+        try { return localStorage.getItem(KEY) || memStore[KEY] || ""; } catch { return memStore[KEY] || ""; }
       }
-      if (pose === "pull") {
-        const lift = 0.35 * k;
-        const sh = [0, 0.85 + lift, 0], hp = [0, 0.35 + lift * 0.7, 0], hd = [0, 1.08 + lift, 0.08];
-        const elL = [-0.36, 0.68 + lift * 0.5, 0.08], elR = [0.36, 0.68 + lift * 0.5, 0.08];
-        const wrL = [-0.26, 1.25, 0], wrR = [0.26, 1.25, 0];
-        const knL = [-0.16, -0.15 + lift * 0.5, 0.14], knR = [0.16, -0.15 + lift * 0.5, 0.14];
-        const ftL = [-0.16, -0.55 + lift * 0.4, 0.04], ftR = [0.16, -0.55 + lift * 0.4, 0.04];
-        return { joints: { hd, sh, hp, elL, elR, wrL, wrR, knL, knR, ftL, ftR }, focus: [sh, elL, elR] };
+      function writeStore(v) {
+        memStore[KEY] = v;
+        try { localStorage.setItem(KEY, v); } catch {}
       }
-      const deep = pose === "hold_squat" ? 0.85 : k;
-      const jumpY = pose === "jump" ? Math.max(0, Math.sin(t * Math.PI * 2)) * 0.35 : 0;
-      const hpY = 0.25 - 0.38 * deep + jumpY;
-      const shY = 0.78 - 0.34 * deep + jumpY;
-      const sh = [0, shY, 0.05], hp = [0, hpY, -0.05], hd = [0, shY + 0.26, 0.12];
-      const elL = [-0.3, shY - 0.25, 0.2], elR = [0.3, shY - 0.25, 0.2];
-      const wrL = [-0.16, shY - 0.06, 0.48], wrR = [0.16, shY - 0.06, 0.48];
-      const knL = [-0.18, hpY - 0.28 + 0.12 * deep, 0.32 * deep], knR = [0.18, hpY - 0.28 + 0.12 * deep, 0.32 * deep];
-      const ftL = [-0.18, -0.62 + jumpY, 0.04], ftR = [0.18, -0.62 + jumpY, 0.04];
-      return { joints: { hd, sh, hp, elL, elR, wrL, wrR, knL, knR, ftL, ftR }, focus: [hp, knL, knR] };
-    }
+      function loadData() {
+        try {
+          const p = JSON.parse(readStore() || "{}");
+          return p && typeof p.days === "object" ? p : { days: {} };
+        } catch { return { days: {} }; }
+      }
+      function saveData(d) { writeStore(JSON.stringify(d)); }
+      function ensureDay(d, k) {
+        if (!d.days[k]) d.days[k] = {};
+        EXERCISES.forEach(e => { if (typeof d.days[k][e.id] !== "number") d.days[k][e.id] = 0; });
+      }
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg; el.style.display = "block";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+      }
+      function fmtTime(sec) {
+        const s = Math.max(0, sec);
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+      function beep() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx(), osc = ctx.createOscillator();
+          osc.frequency.value = 840; osc.connect(ctx.destination); osc.start();
+          setTimeout(() => { osc.stop(); ctx.close(); }, 180);
+        } catch {}
+      }
 
-    function draw3D() {
-      const ex = EXERCISES.find(x => x.id === currentEx);
-      const canvas = document.getElementById("form3d");
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width, h = canvas.height;
+      function project3D(p, cx, cy, scale) {
+        const rx = p[0] * Math.cos(camYaw) - p[2] * Math.sin(camYaw);
+        const rz = p[0] * Math.sin(camYaw) + p[2] * Math.cos(camYaw);
+        const f = scale / Math.max(1.2, 3.6 + rz);
+        return [cx + rx * f, cy - p[1] * f];
+      }
+      function getSkeleton(pose, t) {
+        const s = Math.sin(t * Math.PI * 2), k = (s + 1) * 0.5;
+        if (pose === "push" || pose === "pike" || pose === "dand") {
+          const drop = pose === "dand" ? 0.25 * Math.sin(t * Math.PI) : 0.28 * k;
+          const hipY = pose === "pike" ? 0.85 : (pose === "dand" ? 0.52 - 0.2 * k : 0.45 - 0.1 * k);
+          return {
+            joints: {
+              hd: [0, 0.66 - drop * 0.9, 0.78], sh: [0, 0.48 - drop, 0.55], hp: [0, hipY, -0.45],
+              elL: [-0.35, 0.18 - drop * 0.5, 0.45], elR: [0.35, 0.18 - drop * 0.5, 0.45],
+              wrL: [-0.32, 0.0, 0.62], wrR: [0.32, 0.0, 0.62],
+              knL: [-0.18, 0.06, -0.88], knR: [0.18, 0.06, -0.88],
+              ftL: [-0.18, 0.0, -1.25], ftR: [0.18, 0.0, -1.25]
+            },
+            focus: [[0, 0.48 - drop, 0.55], [-0.35, 0.18 - drop * 0.5, 0.45], [0.35, 0.18 - drop * 0.5, 0.45]]
+          };
+        }
+        if (pose === "plank") {
+          const bob = 0.04 * s;
+          return {
+            joints: {
+              hd: [0, 0.62 + bob, 0.74], sh: [0, 0.46 + bob, 0.55], hp: [0, 0.44 + bob, -0.45],
+              elL: [-0.24, 0.0, 0.52], elR: [0.24, 0.0, 0.52], wrL: [-0.24, 0.0, 0.74], wrR: [0.24, 0.0, 0.74],
+              knL: [-0.16, 0.05, -0.9], knR: [0.16, 0.05, -0.9], ftL: [-0.16, 0.0, -1.25], ftR: [0.16, 0.0, -1.25]
+            },
+            focus: [[0, 0.44 + bob, -0.45], [0, 0.46 + bob, 0.55]]
+          };
+        }
+        if (pose === "pull") {
+          const lift = 0.35 * k;
+          return {
+            joints: {
+              hd: [0, 1.08 + lift, 0.08], sh: [0, 0.85 + lift, 0], hp: [0, 0.35 + lift * 0.7, 0],
+              elL: [-0.36, 0.68 + lift * 0.5, 0.08], elR: [0.36, 0.68 + lift * 0.5, 0.08],
+              wrL: [-0.26, 1.25, 0], wrR: [0.26, 1.25, 0],
+              knL: [-0.16, -0.15 + lift * 0.5, 0.14], knR: [0.16, -0.15 + lift * 0.5, 0.14],
+              ftL: [-0.16, -0.55 + lift * 0.4, 0.04], ftR: [0.16, -0.55 + lift * 0.4, 0.04]
+            },
+            focus: [[0, 0.85 + lift, 0], [-0.36, 0.68 + lift * 0.5, 0.08], [0.36, 0.68 + lift * 0.5, 0.08]]
+          };
+        }
+        const deep = pose === "hold_squat" ? 0.85 : k;
+        const jumpY = pose === "jump" ? Math.max(0, Math.sin(t * Math.PI * 2)) * 0.35 : 0;
+        const hpY = 0.25 - 0.38 * deep + jumpY, shY = 0.78 - 0.34 * deep + jumpY;
+        return {
+          joints: {
+            hd: [0, shY + 0.26, 0.12], sh: [0, shY, 0.05], hp: [0, hpY, -0.05],
+            elL: [-0.3, shY - 0.25, 0.2], elR: [0.3, shY - 0.25, 0.2],
+            wrL: [-0.16, shY - 0.06, 0.48], wrR: [0.16, shY - 0.06, 0.48],
+            knL: [-0.18, hpY - 0.28 + 0.12 * deep, 0.32 * deep], knR: [0.18, hpY - 0.28 + 0.12 * deep, 0.32 * deep],
+            ftL: [-0.18, -0.62 + jumpY, 0.04], ftR: [0.18, -0.62 + jumpY, 0.04]
+          },
+          focus: [[0, hpY, -0.05], [-0.18, hpY - 0.28 + 0.12 * deep, 0.32 * deep], [0.18, hpY - 0.28 + 0.12 * deep, 0.32 * deep]]
+        };
+      }
+      function draw3D() {
+        const ex = EXERCISES.find(x => x.id === currentEx) || EXERCISES[0];
+        const canvas = document.getElementById("form3d");
+        const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+        if (!ctx) return;
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(34, 211, 238, 0.16)"; ctx.lineWidth = 1;
+        for (let i = -4; i <= 4; i++) {
+          const a = project3D([i * 0.35, -0.64, -1.4], w * 0.5, h * 0.68, 220);
+          const b = project3D([i * 0.35, -0.64, 1.4], w * 0.5, h * 0.68, 220);
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        }
+        const sk = getSkeleton(ex.pose, phase), p = {};
+        Object.entries(sk.joints).forEach(([k, v]) => { p[k] = project3D(v, w * 0.5, h * 0.68, 220); });
+        const bones = [["sh","hp"],["sh","elL"],["elL","wrL"],["sh","elR"],["elR","wrR"],["hp","knL"],["knL","ftL"],["hp","knR"],["knR","ftR"],["sh","hd"]];
+        ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 5; ctx.lineCap = "round";
+        bones.forEach(([a, b]) => { ctx.beginP
