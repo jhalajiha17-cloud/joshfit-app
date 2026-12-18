@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JoshFit — Pushup Progress</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 20px; }
+    .card { max-width: 480px; margin: 0 auto; background: #1e293b; border-radius: 20px; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 26px; color: #4ade80; }
+    p { margin: 0 0 18px; color: #cbd5e1; font-size: 14px; }
+    .count-box { text-align: center; background: #0f172a; border-radius: 16px; padding: 28px 16px; margin-bottom: 16px; }
+    .count { font-size: 64px; font-weight: 800; color: #4ade80; line-height: 1; }
+    .label { color: #94a3b8; margin-top: 8px; font-size: 14px; }
+    button { width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 18px; font-weight: 700; cursor: pointer; }
+    .btn-main { background: #22c55e; color: #052e16; margin-bottom: 10px; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn-sec { background: #334155; color: #f8fafc; font-size: 14px; padding: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .stat { background: #0f172a; border-radius: 12px; padding: 12px; text-align: center; }
+    .stat strong { display: block; font-size: 20px; color: #38bdf8; }
+    .stat span { font-size: 12px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>JoshFit</h1>
+    <p>Offline Pushup Progress — Tuhade ch ki change aya</p>
+
+    <div class="count-box">
+      <div class="count" id="todayCount">0</div>
+      <div class="label">Ajj de Pushups</div>
+    </div>
+
+    <button class="btn-main" onclick="addPushup()">+1 Pushup Count Karo</button>
+    <div class="btn-row">
+      <button class="btn-sec" onclick="undoPushup()">Undo</button>
+      <button class="btn-sec" onclick="resetToday()">Reset Ajj</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong id="totalCount">0</strong><span>Total</span></div>
+      <div class="stat"><strong id="streakCount">0</strong><span>Streak (Days)</span></div>
+      <div class="stat"><strong id="calCount">0</strong><span>Est. kcal</span></div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "joshfit_offline_v1";
+    const todayKey = new Date().toISOString().slice(0, 10);
+
+    function loadData() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY)) || { days: {}, total: 0 };
+      } catch {
+        return { days: {}, total: 0 };
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    function calcStreak(days) {
+      let streak = 0;
+      const d = new Date();
+      while (true) {
+        const key = d.toISOString().slice(0, 10);
+        if ((days[key] || 0) > 0) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function render() {
+      const data = loadData();
+      const today = data.days[todayKey] || 0;
+      document.getElementById("todayCount").textContent = today;
+      document.getElementById("totalCount").textContent = data.total;
+      document.getElementById("streakCount").textContent = calcStreak(data.days);
+      document.getElementById("calCount").textContent = (data.total * 0.45).toFixed(0);
+    }
+
+    function addPushup() {
+      const data = loadData();
+      data.days[todayKey] = (data.days[todayKey] || 0) + 1;
+      data.total += 1;
+      saveData(data);
+      render();
+    }
+
+    function undoPushup() {
+      const data = loadData();
+      const today = data.days[todayKey] || 0;
+      if (today > 0) {
+        data.days[todayKey] = today - 1;
+        data.total = Math.max(0, data.total - 1);
+        saveData(data);
+        render();
+      }
+    }
+
+    function resetToday() {
+      const data = loadData();
+      const today = data.days[todayKey] || 0;
+      data.total = Math.max(0, data.total - today);
+      data.days[todayKey] = 0;
+      saveData(data);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
