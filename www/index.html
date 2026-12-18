@@ -3,115 +3,379 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JoshFit — Pushup Progress</title>
+  <title>JoshFit v3 — Offline Home Workout</title>
   <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --green2: #4ade80;
+      --blue: #38bdf8;
+      --amber: #fbbf24;
+      --border: #1e293b;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 20px; }
-    .card { max-width: 480px; margin: 0 auto; background: #1e293b; border-radius: 20px; padding: 24px; }
-    h1 { margin: 0 0 6px; font-size: 26px; color: #4ade80; }
-    p { margin: 0 0 18px; color: #cbd5e1; font-size: 14px; }
-    .count-box { text-align: center; background: #0f172a; border-radius: 16px; padding: 28px 16px; margin-bottom: 16px; }
-    .count { font-size: 64px; font-weight: 800; color: #4ade80; line-height: 1; }
-    .label { color: #94a3b8; margin-top: 8px; font-size: 14px; }
-    button { width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 18px; font-weight: 700; cursor: pointer; }
-    .btn-main { background: #22c55e; color: #052e16; margin-bottom: 10px; }
-    .btn-row { display: flex; gap: 10px; }
-    .btn-sec { background: #334155; color: #f8fafc; font-size: 14px; padding: 12px; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
-    .stat { background: #0f172a; border-radius: 12px; padding: 12px; text-align: center; }
-    .stat strong { display: block; font-size: 20px; color: #38bdf8; }
-    .stat span { font-size: 12px; color: #94a3b8; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 580px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 24px; color: var(--green2); }
+    .sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button { border: 0; border-radius: 12px; cursor: pointer; font-weight: 700; }
+    .btn-sm { background: #1e293b; color: var(--text); padding: 8px 11px; font-size: 12px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; }
+    .tab { background: var(--card2); color: var(--muted); padding: 9px 12px; font-size: 12px; white-space: nowrap; border: 1px solid var(--border); }
+    .tab.active { background: #14532d; color: var(--green2); border-color: var(--green); }
+    .count-box { text-align: center; background: var(--card2); border-radius: 16px; padding: 20px 12px; margin-top: 10px; }
+    .count { font-size: 58px; font-weight: 900; color: var(--green2); line-height: 1; }
+    .label { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .timer-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card2); border-radius: 14px; padding: 12px; margin-top: 10px; flex-wrap: wrap; }
+    .timer-val { font-size: 24px; font-weight: 800; color: var(--amber); font-variant-numeric: tabular-nums; }
+    .timer-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-main { width: 100%; background: var(--green); color: #052e16; padding: 17px; font-size: 19px; margin-top: 10px; }
+    .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .btn-sec { background: #1e293b; color: var(--text); padding: 11px; font-size: 13px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .stat { background: var(--card2); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .stat strong { display: block; font-size: 17px; color: var(--blue); }
+    .stat span { font-size: 11px; color: var(--muted); }
+    h2 { margin: 0 0 10px; font-size: 16px; }
+    .ex-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ex-item { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .ex-item strong { display: block; font-size: 13px; color: var(--green2); }
+    .ex-item span { font-size: 12px; color: var(--muted); }
+    .bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 126px; background: var(--card2); border-radius: 14px; padding: 12px 10px 8px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar { width: 100%; background: linear-gradient(180deg, var(--green2), var(--green)); border-radius: 6px 6px 2px 2px; min-height: 4px; }
+    .bar-lbl, .bar-val { font-size: 10px; color: var(--muted); }
+    .bar-val { color: #cbd5e1; }
+    .m-bars { display: flex; flex-direction: column; gap: 9px; }
+    .m-row small { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 3px; }
+    .track { height: 9px; background: var(--card2); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; background: var(--green2); border-radius: 999px; width: 0%; transition: width .25s; }
+    .badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .badge { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; font-size: 12px; opacity: .5; }
+    .badge.unlocked { opacity: 1; border-color: var(--green); }
+    .badge strong { display: block; font-size: 13px; color: var(--green2); }
+    textarea { width: 100%; min-height: 76px; background: var(--card2); color: #e2e8f0; border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 11px; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>JoshFit</h1>
-    <p>Offline Pushup Progress — Tuhade ch ki change aya</p>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <div>
+          <h1>JoshFit v3</h1>
+          <p class="sub">100% Offline • Gharelu Workout & Progress</p>
+        </div>
+        <div class="pill-row">
+          <button class="btn-sm" onclick="loadDemo()">Demo Data</button>
+          <button class="btn-sm" onclick="toggleBackup()">Backup</button>
+        </div>
+      </div>
 
-    <div class="count-box">
-      <div class="count" id="todayCount">0</div>
-      <div class="label">Ajj de Pushups</div>
+      <div class="tabs" id="tabs"></div>
+
+      <div class="count-box">
+        <div class="count" id="todayVal">0</div>
+        <div class="label" id="todayLabel">Ajj de Pushups</div>
+      </div>
+
+      <div class="timer-box">
+        <div>
+          <div style="font-size:11px;color:var(--muted);">Workout / Plank Timer</div>
+          <div class="timer-val" id="timerDisplay">00:00</div>
+        </div>
+        <div class="timer-btns">
+          <button class="btn-sm" onclick="toggleTimer()" id="timerBtn">Start</button>
+          <button class="btn-sm" onclick="saveTimerToExercise()">Save Time</button>
+          <button class="btn-sm" onclick="resetTimer()">0</button>
+        </div>
+      </div>
+
+      <button class="btn-main" id="mainBtn" onclick="addBulk(1)">+1 Pushup Count Karo</button>
+      <div class="btn-row">
+        <button class="btn-sec" id="bulkBtn" onclick="addBulk(5)">+5 Set</button>
+        <button class="btn-sec" onclick="undoLast()">Undo</button>
+        <button class="btn-sec" onclick="resetTodayEx()">Reset Ajj</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong id="totalEx">0</strong><span>Ex Total</span></div>
+        <div class="stat"><strong id="streakDays">0</strong><span>Streak</span></div>
+        <div class="stat"><strong id="sessionsCount">0</strong><span>Sessions</span></div>
+        <div class="stat"><strong id="calTotal">0</strong><span>Est. kcal</span></div>
+      </div>
     </div>
 
-    <button class="btn-main" onclick="addPushup()">+1 Pushup Count Karo</button>
-    <div class="btn-row">
-      <button class="btn-sec" onclick="undoPushup()">Undo</button>
-      <button class="btn-sec" onclick="resetToday()">Reset Ajj</button>
+    <div class="card">
+      <h2>Sare Gharelu Workouts (Aaj / Total)</h2>
+      <div class="ex-list" id="exSummary"></div>
     </div>
 
-    <div class="stats">
-      <div class="stat"><strong id="totalCount">0</strong><span>Total</span></div>
-      <div class="stat"><strong id="streakCount">0</strong><span>Streak (Days)</span></div>
-      <div class="stat"><strong id="calCount">0</strong><span>Est. kcal</span></div>
+    <div class="card">
+      <h2>7-Day Activity Chart (Active Units)</h2>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="card">
+      <h2>Muscle Focus (Tuhade Ch Ki Change Aya)</h2>
+      <div class="m-bars" id="muscles"></div>
+    </div>
+
+    <div class="card">
+      <h2>Milestones & Badges</h2>
+      <div class="badges" id="badges"></div>
+    </div>
+
+    <div class="card" id="backupCard" style="display:none;">
+      <h2>Offline Backup / Restore (JSON)</h2>
+      <div class="btn-row" style="grid-template-columns:1fr 1fr;">
+        <button class="btn-sec" onclick="exportJSON()">Copy JSON</button>
+        <button class="btn-sec" onclick="importJSON()">Restore JSON</button>
+      </div>
+      <textarea id="jsonBox"></textarea>
     </div>
   </div>
 
   <script>
-    const KEY = "joshfit_offline_v1";
-    const todayKey = new Date().toISOString().slice(0, 10);
+    const EXERCISES = [
+      { id: "pushups", name: "Pushups", unit: "reps", step: 5, kcal: 0.45, m: { Chest: 45, Shoulders: 30, Arms: 25 } },
+      { id: "pullups", name: "Pullups", unit: "reps", step: 3, kcal: 0.9, m: { Back: 50, Arms: 35, Shoulders: 15 } },
+      { id: "baithka", name: "Baithka", unit: "reps", step: 10, kcal: 0.4, m: { Legs: 65, Core: 20, Glutes: 15 } },
+      { id: "plank", name: "Plank", unit: "sec", step: 15, kcal: 0.08, m: { Core: 70, Shoulders: 30 } },
+      { id: "rope", name: "Rassi Tapna", unit: "reps", step: 25, kcal: 0.14, m: { Legs: 45, Core: 25, Shoulders: 30 } },
+      { id: "dands", name: "Dands", unit: "reps", step: 5, kcal: 0.65, m: { Chest: 35, Shoulders: 35, Core: 30 } },
+      { id: "climbers", name: "Mountain Climbers", unit: "reps", step: 20, kcal: 0.2, m: { Core: 55, Legs: 30, Shoulders: 15 } },
+      { id: "situps", name: "Situps", unit: "reps", step: 10, kcal: 0.35, m: { Core: 85, Legs: 15 } }
+    ];
+
+    const KEY = "joshfit_offline_v3";
+    let currentEx = "pushups";
+    let timerSec = 0;
+    let timerId = null;
+
+    const todayKey = () => new Date().toISOString().slice(0, 10);
 
     function loadData() {
       try {
-        return JSON.parse(localStorage.getItem(KEY)) || { days: {}, total: 0 };
+        return JSON.parse(localStorage.getItem(KEY)) || { days: {} };
       } catch {
-        return { days: {}, total: 0 };
+        return { days: {} };
       }
     }
 
-    function saveData(data) {
-      localStorage.setItem(KEY, JSON.stringify(data));
+    function saveData(d) {
+      localStorage.setItem(KEY, JSON.stringify(d));
+    }
+
+    function ensureDay(d, k) {
+      if (!d.days[k]) d.days[k] = {};
+      EXERCISES.forEach(e => { if (typeof d.days[k][e.id] !== "number") d.days[k][e.id] = 0; });
+    }
+
+    function fmtTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById("timerBtn");
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btn.textContent = "Start";
+      } else {
+        timerId = setInterval(() => {
+          timerSec++;
+          document.getElementById("timerDisplay").textContent = fmtTime(timerSec);
+        }, 1000);
+        btn.textContent = "Pause";
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      timerSec = 0;
+      document.getElementById("timerBtn").textContent = "Start";
+      document.getElementById("timerDisplay").textContent = "00:00";
+    }
+
+    function saveTimerToExercise() {
+      if (timerSec <= 0) return;
+      const d = loadData();
+      const k = todayKey();
+      ensureDay(d, k);
+      const ex = EXERCISES.find(x => x.id === currentEx);
+      const addVal = ex.unit === "sec" ? timerSec : Math.max(1, Math.round(timerSec / 3));
+      d.days[k][currentEx] += addVal;
+      saveData(d);
+      resetTimer();
+      render();
+    }
+
+    function addBulk(n) {
+      const d = loadData();
+      const k = todayKey();
+      ensureDay(d, k);
+      d.days[k][currentEx] += n;
+      saveData(d);
+      render();
+    }
+
+    function undoLast() {
+      const d = loadData();
+      const k = todayKey();
+      ensureDay(d, k);
+      const ex = EXERCISES.find(x => x.id === currentEx);
+      const step = ex.unit === "sec" ? 5 : 1;
+      d.days[k][currentEx] = Math.max(0, d.days[k][currentEx] - step);
+      saveData(d);
+      render();
+    }
+
+    function resetTodayEx() {
+      const d = loadData();
+      const k = todayKey();
+      ensureDay(d, k);
+      d.days[k][currentEx] = 0;
+      saveData(d);
+      render();
     }
 
     function calcStreak(days) {
-      let streak = 0;
-      const d = new Date();
+      let s = 0;
+      const dt = new Date();
       while (true) {
-        const key = d.toISOString().slice(0, 10);
-        if ((days[key] || 0) > 0) {
-          streak++;
-          d.setDate(d.getDate() - 1);
-        } else {
-          break;
-        }
+        const k = dt.toISOString().slice(0, 10);
+        const daySum = Object.values(days[k] || {}).reduce((a, b) => a + b, 0);
+        if (daySum > 0) { s++; dt.setDate(dt.getDate() - 1); }
+        else break;
       }
-      return streak;
+      return s;
+    }
+
+    function loadDemo() {
+      const d = { days: {} };
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const k = dt.toISOString().slice(0, 10);
+        d.days[k] = {
+          pushups: 15 + (6 - i) * 4,
+          pullups: 4 + (6 - i),
+          baithka: 25 + (6 - i) * 5,
+          plank: 30 + (6 - i) * 10,
+          rope: 80 + (6 - i) * 20,
+          dands: 10 + (6 - i) * 2,
+          climbers: 40 + (6 - i) * 10,
+          situps: 15 + (6 - i) * 3
+        };
+      }
+      saveData(d);
+      render();
+    }
+
+    function toggleBackup() {
+      const el = document.getElementById("backupCard");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+      document.getElementById("jsonBox").value = localStorage.getItem(KEY) || "";
+    }
+
+    function exportJSON() {
+      const box = document.getElementById("jsonBox");
+      box.value = localStorage.getItem(KEY) || "{}";
+      box.select();
+      document.execCommand("copy");
+    }
+
+    function importJSON() {
+      try {
+        const parsed = JSON.parse(document.getElementById("jsonBox").value);
+        if (parsed && typeof parsed.days === "object") {
+          saveData(parsed);
+          render();
+        }
+      } catch {}
     }
 
     function render() {
-      const data = loadData();
-      const today = data.days[todayKey] || 0;
-      document.getElementById("todayCount").textContent = today;
-      document.getElementById("totalCount").textContent = data.total;
-      document.getElementById("streakCount").textContent = calcStreak(data.days);
-      document.getElementById("calCount").textContent = (data.total * 0.45).toFixed(0);
-    }
+      const d = loadData();
+      const k = todayKey();
+      ensureDay(d, k);
 
-    function addPushup() {
-      const data = loadData();
-      data.days[todayKey] = (data.days[todayKey] || 0) + 1;
-      data.total += 1;
-      saveData(data);
-      render();
-    }
+      const ex = EXERCISES.find(x => x.id === currentEx);
+      document.getElementById("tabs").innerHTML = EXERCISES.map(x =>
+        `<button class="tab ${x.id === currentEx ? "active" : ""}" onclick="currentEx='${x.id}';render();">${x.name}</button>`
+      ).join("");
 
-    function undoPushup() {
-      const data = loadData();
-      const today = data.days[todayKey] || 0;
-      if (today > 0) {
-        data.days[todayKey] = today - 1;
-        data.total = Math.max(0, data.total - 1);
-        saveData(data);
-        render();
+      const todayVal = d.days[k][currentEx] || 0;
+      const totalEx = Object.values(d.days).reduce((sum, day) => sum + (day[currentEx] || 0), 0);
+
+      document.getElementById("todayVal").textContent = todayVal;
+      document.getElementById("todayLabel").textContent = `Ajj de ${ex.name} (${ex.unit})`;
+      document.getElementById("mainBtn").textContent = ex.unit === "sec" ? `+10s ${ex.name} Add Karo` : `+1 ${ex.name} Count Karo`;
+      document.getElementById("bulkBtn").textContent = ex.unit === "sec" ? `+${ex.step}s Set` : `+${ex.step} Set`;
+      document.getElementById("totalEx").textContent = totalEx;
+      document.getElementById("streakDays").textContent = calcStreak(d.days);
+
+      const sessions = Object.values(d.days).filter(day => Object.values(day).reduce((a, b) => a + b, 0) > 0).length;
+      document.getElementById("sessionsCount").textContent = sessions;
+
+      let totalKcal = 0;
+      const totalsByEx = {};
+      EXERCISES.forEach(e => {
+        const sum = Object.values(d.days).reduce((a, day) => a + (day[e.id] || 0), 0);
+        totalsByEx[e.id] = sum;
+        totalKcal += sum * e.kcal;
+      });
+      document.getElementById("calTotal").textContent = Math.round(totalKcal);
+
+      document.getElementById("exSummary").innerHTML = EXERCISES.map(e =>
+        `<div class="ex-item"><strong>${e.name}</strong><span>Aaj: ${d.days[k][e.id] || 0} ${e.unit} • Total: ${totalsByEx[e.id]}</span></div>`
+      ).join("");
+
+      const last7 = [];
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const key = dt.toISOString().slice(0, 10);
+        const val = Object.values(d.days[key] || {}).reduce((a, b) => a + b, 0);
+        last7.push({ lbl: key.slice(5), val });
       }
-    }
+      const max7 = Math.max(1, ...last7.map(x => x.val));
+      document.getElementById("bars").innerHTML = last7.map(x => {
+        const h = Math.max(6, Math.round((x.val / max7) * 84));
+        return `<div class="bar-col"><span class="bar-val">${x.val}</span><div class="bar" style="height:${h}px"></div><span class="bar-lbl">${x.lbl}</span></div>`;
+      }).join("");
 
-    function resetToday() {
-      const data = loadData();
-      const today = data.days[todayKey] || 0;
-      data.total = Math.max(0, data.total - today);
-      data.days[todayKey] = 0;
-      saveData(data);
-      render();
+      const muscleScores = { Chest: 0, Shoulders: 0, Arms: 0, Back: 0, Legs: 0, Core: 0, Glutes: 0 };
+      EXERCISES.forEach(e => {
+        const weight = totalsByEx[e.id] * (e.unit === "sec" ? 0.25 : 1);
+        Object.entries(e.m).forEach(([m, pct]) => { muscleScores[m] += weight * (pct / 100); });
+      });
+      const maxM = Math.max(1, ...Object.values(muscleScores));
+      document.getElementById("muscles").innerHTML = Object.entries(muscleScores).map(([m, sc]) => {
+        const pct = Math.min(100, Math.round((sc / maxM) * 100));
+        return `<div class="m-row"><small><span>${m}</span><span>${pct}%</span></small><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>`;
+      }).join("");
+
+      const totalRepsAll = EXERCISES.filter(e => e.unit === "reps").reduce((a, e) => a + totalsByEx[e.id], 0);
+      const badges = [
+        { title: "Gharelu Starter", desc: "100+ total reps", ok: totalRepsAll >= 100 },
+        { title: "Plank Titan", desc: "120+ sec plank", ok: totalsByEx.plank >= 120 },
+        { title: "Rope Master", desc: "500+ rassi tapna", ok: totalsByEx.rope >= 500 },
+        { title: "7-Day Josh", desc: "7-day streak", ok: calcStreak(d.days) >= 7 }
+      ];
+      document.getElementById("badges").innerHTML = badges.map(b =>
+        `<div class="badge ${b.ok ? "unlocked" : ""}"><strong>${b.title}</strong>${b.desc}</div>`
+      ).join("");
     }
 
     render();
